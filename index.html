@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agentes por Setor • Delivery Patos-PB</title>
+  <style>
+    :root { --bg:#05080d; --card:#0c121b; --card2:#080c13; --border:#1b2838; --accent:#00e676; --accent-dim:rgba(0,230,118,.12); --cyan:#00e5ff; --cyan-dim:rgba(0,229,255,.12); --text:#e8eef5; --muted:#8a9bb0; --warn:#ffab00; --danger:#ff5252; }
+    * { box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); padding:14px; }
+    .container { max-width:1260px; margin:auto; }
+    header { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:16px; flex-wrap:wrap; gap:10px; }
+    h1 { font-size:1.18rem; margin:0; color:var(--accent); }
+    .badges,.row,.actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .badge { background:var(--accent-dim); color:var(--accent); border:1px solid var(--accent); padding:4px 10px; border-radius:999px; font-size:.75rem; font-weight:700; }
+    .badge-cyan { background:var(--cyan-dim); color:var(--cyan); border-color:var(--cyan); }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    @media(max-width:880px){ .grid{ grid-template-columns:1fr; } }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:15px; }
+    .card h2 { font-size:.85rem; margin:0 0 12px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+    input,textarea,select { width:100%; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:9px 10px; font-size:.88rem; margin-bottom:10px; }
+    input:focus,textarea:focus,select:focus { outline:none; border-color:var(--accent); }
+    button { background:var(--accent); color:#04140b; border:none; border-radius:8px; padding:9px 12px; font-weight:700; font-size:.84rem; cursor:pointer; }
+    button:hover { filter:brightness(1.08); }
+    button.full { width:100%; } button.secondary { background:transparent; color:var(--accent); border:1px solid var(--accent); }
+    button.cyan-btn { background:var(--cyan-dim); color:var(--cyan); border:1px solid var(--cyan); }
+    button.warn-btn { background:rgba(255,171,0,.14); color:var(--warn); border:1px solid var(--warn); }
+    button.danger-btn { background:rgba(255,82,82,.14); color:var(--danger); border:1px solid var(--danger); }
+    button.sm { padding:6px 9px; font-size:.75rem; }
+    .row>input,.row>select { flex:1; min-width:140px; }
+    .chat-box { background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:10px; height:240px; overflow-y:auto; margin-bottom:10px; display:flex; flex-direction:column; gap:8px; }
+    .msg { padding:8px 10px; border-radius:8px; font-size:.82rem; white-space:pre-wrap; line-height:1.38; max-width:94%; }
+    .msg.in { background:#121f33; align-self:flex-start; border-left:3px solid var(--cyan); }
+    .msg.out { background:#071a11; align-self:flex-end; border-right:3px solid var(--accent); font-family:monospace; }
+    .agente-mini { background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:8px 10px; margin-bottom:7px; font-size:.79rem; }
+    .agente-mini b { color:var(--cyan); }
+    .moto-row { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:9px 10px; margin-bottom:8px; }
+    .moto-row.first { border-color:var(--accent); }
+    .pill { padding:2px 7px; border-radius:999px; font-size:.7rem; font-weight:700; text-transform:uppercase; }
+    .st-online { background:var(--accent-dim); color:var(--accent); border:1px solid var(--accent); }
+    .st-ocupado { background:rgba(255,171,0,.14); color:var(--warn); border:1px solid var(--warn); }
+    .st-offline { background:rgba(255,82,82,.14); color:var(--danger); border:1px solid var(--danger); }
+    .rota-box { background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:11px; margin-bottom:10px; }
+    .rota-box.multi { border-color:var(--cyan); }
+    .parada { background:#0f1826; border:1px solid var(--border); border-radius:7px; padding:7px 9px; margin-top:6px; font-size:.8rem; }
+    .actions { margin-top:9px; }
+    .log-line { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border); font-size:.82rem; }
+    .toggle-box { display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--card2); border:1px solid var(--border); border-radius:8px; padding:8px 11px; margin-bottom:10px; font-size:.82rem; }
+    .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.75); align-items:center; justify-content:center; padding:16px; z-index:50; }
+    .modal-backdrop.open { display:flex; }
+    .modal-card { background:var(--card); border:1px solid var(--accent); border-radius:12px; padding:18px; max-width:480px; width:100%; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🧭 Agentes por Setor • Delivery Patos-PB</h1>
+      <div class="badges">
+        <span class="badge" id="badgeFila">1º Fila: —</span>
+        <span class="badge badge-cyan" id="badgeAuto">Auto-Agentes: Ativo</span>
+        <button class="cyan-btn sm" onclick="abrirModalGrupo()">🔗 Grupo Privado</button>
+        <button class="danger-btn sm" onclick="zerarTurno()">Zerar Turno</button>
+      </div>
+    </header>
+    <div class="grid">
+      <div class="card">
+        <h2>1. Colheita Automática (Esforço Mínimo)</h2>
+        <div class="row">
+          <input id="remetenteInput" value="Lojista" placeholder="Quem enviou / Motoboy" />
+          <input id="geminiKeyInput" type="password" placeholder="Gemini API Key (opcional)" onchange="salvarKey()" />
+        </div>
+        <label style="font-size:.76rem;color:var(--muted)">Cole ou digite o pedido, resposta (EU) ou comando (/addmoto, /status, /fila, /concluir, /fechamento):</label>
+        <textarea id="msgInput" rows="2" placeholder="Ex: Manda motoboy pro Jatobá cobrar 38 no pix / ou: Noé Trajano 25 reais / ou: eu"></textarea>
+        <div class="toggle-box"><span><strong>Auto-executar ao colar/digitar</strong></span><input type="checkbox" id="autoExecCheck" checked style="width:auto;margin:0;transform:scale(1.2)" /></div>
+        <div class="toggle-box"><span><strong>Agrupar bairros do mesmo setor</strong></span><input type="checkbox" id="agruparSetorCheck" checked style="width:auto;margin:0;transform:scale(1.2)" /></div>
+        <div class="row"><button class="secondary" onclick="rodarImediato()">⚡ Rodar Agora</button><button class="cyan-btn" onclick="abrirWhatsAppUltima()">📲 Enviar no Wpp</button><button class="secondary" onclick="copiarUltima()">📋 Copiar Resposta</button></div>
+        <div style="margin-top:12px">
+          <div class="agente-mini"><b>Agente Leitura & Triagem:</b> <span id="logTriagem">Pronto para ler mensagens.</span></div>
+          <div class="agente-mini"><b>Agente Setor & Rota (Maps):</b> <span id="logRota">Aguardando setor de Patos - PB.</span></div>
+          <div class="agente-mini"><b>Agente Distribuição & Fila:</b> <span id="logFila">Fila pronta para o 1º motoboy online.</span></div>
+          <div class="agente-mini"><b>Agente Resposta:</b> <span id="logResposta">Card automático aguardando evento.</span></div>
+        </div>
+        <div class="chat-box" id="chatLog" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <h2>2. Fila de Motoboys & Distribuição por Setor</h2>
+        <div class="row"><input id="motoNome" placeholder="Nome do motoboy" /><input id="motoVeiculo" placeholder="Moto (ex: CG 160)" /><button onclick="addMotoUI()">+ Na Fila</button></div>
+        <div id="filaContainer" style="max-height:220px;overflow-y:auto;margin-bottom:12px"></div>
+        <h2>3. Rotas Separadas por Setor</h2>
+        <div id="rotasContainer" style="max-height:310px;overflow-y:auto"><div style="color:var(--muted);font-size:.84rem">Nenhuma rota ativa por setor.</div></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>4. Agente de Caixa & Fechamento por Motoboy</h2>
+      <div class="grid"><div id="resumoFinanceiro"></div><div id="historicoFinanceiro" style="max-height:160px;overflow-y:auto"></div></div>
+      <div style="display:flex;justify-content:space-between;font-weight:700;border-top:1px solid var(--border);padding-top:10px;margin-top:10px"><span>Total em Taxas do Turno:</span><span id="totalTaxas" style="color:var(--accent)">R$ 0,00</span></div>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="modalGrupo">
+    <div class="modal-card">
+      <h2 style="margin-top:0;color:var(--accent)">🔗 Acesso ao Seu Grupo Privado</h2>
+      <p style="font-size:.82rem;color:var(--muted);line-height:1.4">Guarde o link do grupo para abrir o WhatsApp rapidamente. O navegador não conecta diretamente a mensagens privadas ou grupos sem uma API/autenticação servidor.</p>
+      <label style="font-size:.78rem;color:var(--muted)">Nome do Grupo</label><input id="cfgGrupoNome" placeholder="Ex: Grupo Privado Motoboys Patos" />
+      <label style="font-size:.78rem;color:var(--muted)">Link do Grupo</label><input id="cfgGrupoLink" placeholder="https://chat.whatsapp.com/..." />
+      <div class="row" style="margin-top:8px"><button class="full" onclick="salvarConfigGrupo()">Salvar</button><button class="cyan-btn" onclick="abrirLinkGrupo()">Abrir Grupo</button><button class="danger-btn" onclick="fecharModalGrupo()">Fechar</button></div>
+    </div>
+  </div>
+  <script>
+    const SETORES_PATOS={sul_sudeste:{nome:"Setor Sul / Sudeste (Monte Castelo + Jatobá + Sul)",ordem:["Monte Castelo","Jatobá","Jd. Santa Cecília","Nova Conquista","Alto da Tubiba"]},centro:{nome:"Setor Centro (Centro + Santo Antônio + Liberdade + BH)",ordem:["Centro","Santo Antônio","Liberdade","Belo Horizonte","Jardim Queiroz"]},norte:{nome:"Setor Norte (Noé Trajano + Novo Horizonte + Bela Vista)",ordem:["Bela Vista","Noé Trajano","Novo Horizonte","Jardim Magnólia","Distrito Industrial"]},leste:{nome:"Setor Leste (Brasília + Salgadinho + São Sebastião)",ordem:["Brasília","São Sebastião","Sete Casas","Salgadinho","Ana Leite"]},oeste:{nome:"Setor Oeste (Maternidade + Morro + Morada do Sol + Bivar Olinto)",ordem:["Maternidade","Morro","Morada do Sol","Bivar Olinto"]}};
+    const BAIRROS_SETOR={"monte castelo":{nome:"Monte Castelo",taxa:9,setor:"sul_sudeste"},jatoba:{nome:"Jatobá",taxa:9,setor:"sul_sudeste"},"jatobá":{nome:"Jatobá",taxa:9,setor:"sul_sudeste"},"jd. santa cecilia":{nome:"Jd. Santa Cecília",taxa:9.5,setor:"sul_sudeste"},"jd. santa cecília":{nome:"Jd. Santa Cecília",taxa:9.5,setor:"sul_sudeste"},"nova conquista":{nome:"Nova Conquista",taxa:10,setor:"sul_sudeste"},"alto da tubiba":{nome:"Alto da Tubiba",taxa:10.5,setor:"sul_sudeste"},centro:{nome:"Centro",taxa:6,setor:"centro"},"santo antonio":{nome:"Santo Antônio",taxa:7.5,setor:"centro"},"santo antônio":{nome:"Santo Antônio",taxa:7.5,setor:"centro"},liberdade:{nome:"Liberdade",taxa:7.5,setor:"centro"},"belo horizonte":{nome:"Belo Horizonte",taxa:7.5,setor:"centro"},bh:{nome:"Belo Horizonte",taxa:7.5,setor:"centro"},"noe trajano":{nome:"Noé Trajano",taxa:8.5,setor:"norte"},"noé trajano":{nome:"Noé Trajano",taxa:8.5,setor:"norte"},"novo horizonte":{nome:"Novo Horizonte",taxa:8.5,setor:"norte"},"bela vista":{nome:"Bela Vista",taxa:8,setor:"norte"},"jardim magnolia":{nome:"Jardim Magnólia",taxa:8.5,setor:"norte"},"distrito industrial":{nome:"Distrito Industrial",taxa:9.5,setor:"norte"},brasilia:{nome:"Brasília",taxa:7.5,setor:"leste"},"brasília":{nome:"Brasília",taxa:7.5,setor:"leste"},"sao sebastiao":{nome:"São Sebastião",taxa:8,setor:"leste"},"são sebastião":{nome:"São Sebastião",taxa:8,setor:"leste"},"sete casas":{nome:"Sete Casas",taxa:8.5,setor:"leste"},salgadinho:{nome:"Salgadinho",taxa:8.5,setor:"leste"},"ana leite":{nome:"Ana Leite",taxa:9.5,setor:"leste"},maternidade:{nome:"Maternidade",taxa:7.5,setor:"oeste"},morro:{nome:"Morro",taxa:8,setor:"oeste"},"morada do sol":{nome:"Morada do Sol",taxa:8.5,setor:"oeste"},"bivar olinto":{nome:"Bivar Olinto",taxa:9.5,setor:"oeste"}};
+    let grupoCfg=JSON.parse(localStorage.getItem("patos_setor_grupo_cfg"))||{nome:"Grupo Privado Patos-PB",link:""};
+    let geminiKey=localStorage.getItem("patos_setor_gemini_key")||""; if(geminiKey)document.getElementById("geminiKeyInput").value=geminiKey;
+    let state=JSON.parse(localStorage.getItem("patos_setor_state"))||{contadorPedidos:0,totalTaxas:0,fila:[{id:1,nome:"Rafael",veiculo:"CG 160",status:"online",entregas:0,saldo:0},{id:2,nome:"Thiago",veiculo:"Bros 160",status:"online",entregas:0,saldo:0},{id:3,nome:"Lucas",veiculo:"Factor 150",status:"online",entregas:0,saldo:0}],rotas:[],historico:[],mensagens:[]};
+    let ultimaSaida="",debounceTimer=null,ultimoTexto="";
+    function salvar(){localStorage.setItem("patos_setor_state",JSON.stringify(state))} function salvarKey(){geminiKey=document.getElementById("geminiKeyInput").value.trim();localStorage.setItem("patos_setor_gemini_key",geminiKey)}
+    function abrirModalGrupo(){document.getElementById("cfgGrupoNome").value=grupoCfg.nome||"";document.getElementById("cfgGrupoLink").value=grupoCfg.link||"";document.getElementById("modalGrupo").classList.add("open")} function fecharModalGrupo(){document.getElementById("modalGrupo").classList.remove("open")}
+    function salvarConfigGrupo(){grupoCfg={nome:document.getElementById("cfgGrupoNome").value.trim()||"Grupo Privado Patos-PB",link:document.getElementById("cfgGrupoLink").value.trim()};localStorage.setItem("patos_setor_grupo_cfg",JSON.stringify(grupoCfg));fecharModalGrupo();setAgenteLog("logResposta",`Grupo salvo: ${grupoCfg.nome}`)}
+    function abrirLinkGrupo(){if(!grupoCfg.link||!grupoCfg.link.startsWith("http"))return alert("Informe um link https:// do seu grupo primeiro.");window.open(grupoCfg.link,"_blank")}
+    function setAgenteLog(id,texto){document.getElementById(id).innerText=texto} function logMsg(tipo,texto){state.mensagens.push({tipo,texto,hora:new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})});if(state.mensagens.length>100)state.mensagens=state.mensagens.slice(-100);if(tipo==="out")ultimaSaida=texto;salvar();renderChat()}
+    function renderChat(){const box=document.getElementById("chatLog");box.innerHTML=state.mensagens.map(m=>`<div class="msg ${m.tipo}"><span style="opacity:.6;font-size:.7rem">[${m.hora}]</span>
+${m.texto}</div>`).join("");box.scrollTop=box.scrollHeight}
+    function primeiroOnline(){return state.fila.find(m=>m.status==="online")||null} function moverFimFila(id){const i=state.fila.findIndex(m=>m.id===id);if(i>-1){const[m]=state.fila.splice(i,1);state.fila.push(m)}}
+    function addMoto(nome,veiculo="Moto"){const n=(nome||"").trim();if(!n)return "⚠️ Informe o nome.";const v=(veiculo||"Moto").trim()||"Moto";const ex=state.fila.find(m=>m.nome.toLowerCase()===n.toLowerCase());if(ex){ex.veiculo=v;ex.status="online";moverFimFila(ex.id)}else state.fila.push({id:Date.now(),nome:n,veiculo:v,status:"online",entregas:0,saldo:0});salvar();render();return `✅ *${n}* (${v}) *ONLINE* na fila.`}
+    function addMotoUI(){const resp=addMoto(document.getElementById("motoNome").value,document.getElementById("motoVeiculo").value);document.getElementById("motoNome").value="";document.getElementById("motoVeiculo").value="";logMsg("out",resp)}
+    function mudarStatus(id,status){const m=state.fila.find(x=>x.id===id);if(!m)return;m.status=status;if(status==="online")moverFimFila(id);salvar();render();return `🔄 *${m.nome}* → *${status.toUpperCase()}*.`} function removerMoto(id){state.fila=state.fila.filter(x=>x.id!==id);salvar();render()}
+    function triagemLocal(texto,remetente){const lower=texto.toLowerCase();let bairro=null;for(const k of Object.keys(BAIRROS_SETOR)){if(lower.includes(k)){bairro=BAIRROS_SETOR[k];break}}const match=texto.match(/(\d+[.,]\d{2}|\d+\s?reais)/i);const valor=match?match[0]:"Já pago";let pagamento="A confirmar";if(lower.includes("pix"))pagamento="PIX";else if(lower.includes("cartão")||lower.includes("cartao")||lower.includes("maquininha"))pagamento="Cartão (Maquininha)";else if(lower.includes("dinheiro")||lower.includes("troco"))pagamento="Dinheiro";else if(lower.includes("pago"))pagamento="Já pago";return{loja:remetente||"Parceiro Patos-PB",bairroNome:bairro?bairro.nome:"Centro",setor:bairro?bairro.setor:"centro",taxaBase:bairro?bairro.taxa:6,valorCobrar:valor,pagamento,obs:texto.trim()}}
+    async function agenteLeituraTriagem(texto,remetente){let dados=triagemLocal(texto,remetente);if(geminiKey){try{const prompt=`Extraia o pedido de delivery em Patos-PB e retorne APENAS JSON:{"loja":"","bairroNome":"","valorCobrar":"","pagamento":"","obs":""}. Lojas: "${remetente}". Mensagem: "${texto}"`;const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(geminiKey)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseMimeType:"application/json"}})});if(!res.ok)throw 0;const json=await res.json();const p=JSON.parse(json?.candidates?.[0]?.content?.parts?.[0]?.text||"{}");const b=BAIRROS_SETOR[(p.bairroNome||"").toLowerCase()]||{nome:p.bairroNome||"Centro",taxa:6,setor:"centro"};dados={loja:p.loja||remetente,bairroNome:b.nome,setor:b.setor,taxaBase:b.taxa,valorCobrar:p.valorCobrar||dados.valorCobrar,pagamento:p.pagamento||dados.pagamento,obs:p.obs||texto}}catch{dados=triagemLocal(texto,remetente)}}setAgenteLog("logTriagem",`Bairro: ${dados.bairroNome} | Setor: ${SETORES_PATOS[dados.setor]?.nome||dados.setor} | Cobrar: ${dados.valorCobrar}`);return dados}
+    function agenteRotaSetor(pedidos,setorKey){const ordem=SETORES_PATOS[setorKey]?.ordem||[];const ordenados=[...pedidos].sort((a,b)=>{const ia=ordem.indexOf(a.bairroNome),ib=ordem.indexOf(b.bairroNome);return(ia===-1?99:ia)-(ib===-1?99:ib)});const origem=encodeURIComponent(`${ordenados[0].loja}, Patos - PB`),destino=encodeURIComponent(`${ordenados.at(-1).bairroNome}, Patos - PB`);const waypoints=ordenados.slice(0,-1).map(p=>encodeURIComponent(`${p.bairroNome}, Patos - PB`)).join("|");const mapsUrl=ordenados.length===1?`https://www.google.com/maps/dir/?api=1&origin=${origem}&destination=${destino}&travelmode=driving`:`https://www.google.com/maps/dir/?api=1&origin=${origem}&destination=${destino}&waypoints=${waypoints}&travelmode=driving`;let taxa=0;ordenados.forEach((p,i)=>{taxa+=(i===0?p.taxaBase:Math.max(5,p.taxaBase-2))+(p.pagamento.includes("Maquininha")?1:0)});setAgenteLog("logRota",`${ordenados.length} parada(s) em ${SETORES_PATOS[setorKey]?.nome||setorKey} • Taxa R$ ${taxa.toFixed(2).replace(".",",")}`);return{ordenados,mapsUrl,taxaTotal:taxa}}
+    function agenteDistribuicaoFila(pedido,agrupar){let rota=agrupar?state.rotas.find(r=>r.status!=="concluida"&&r.setor===pedido.setor&&r.pedidos.length<4):null;if(rota){rota.pedidos.push(pedido);const calc=agenteRotaSetor(rota.pedidos,rota.setor);rota.pedidos=calc.ordenados;rota.taxaTotal=calc.taxaTotal;rota.mapsUrl=calc.mapsUrl;setAgenteLog("logFila",`Agrupado na rota ativa do setor (${rota.pedidos.length} entrega(s)) com ${rota.aceitaPor||rota.sugeridoNome}.`);return{ok:true,rota}}const moto=primeiroOnline();if(!moto){setAgenteLog("logFila","Sem motoboys ONLINE na fila.");return{ok:false}}const calc=agenteRotaSetor([pedido],pedido.setor);rota={id:Date.now()+1,setor:pedido.setor,sugeridoId:moto.id,sugeridoNome:moto.nome,aceitaPor:null,status:"aguardando_aceite",pedidos:calc.ordenados,taxaTotal:calc.taxaTotal,mapsUrl:calc.mapsUrl};state.rotas.unshift(rota);setAgenteLog("logFila",`Designado ao 1º da fila: ${moto.nome} (${moto.veiculo}).`);return{ok:true,rota}}
+    function agenteRespostaCard(rota){const nome=SETORES_PATOS[rota.setor]?.nome||rota.setor;const paradas=rota.pedidos.map((p,i)=>`*${i+1}ª Parada (${p.codigo}):* ${p.loja} ➔ *${p.bairroNome}* | Cobrar: ${p.valorCobrar} (${p.pagamento})`).join("\n");const chamada=rota.aceitaPor?`🔒 *ASSUMIDA POR:* ${rota.aceitaPor}`:`👉 *1º da fila:* ${rota.sugeridoNome} — Responda *EU* para assumir!`;return`${rota.pedidos.length>1?`📦 *ROTA DO SETOR (${rota.pedidos.length} ENTREGAS)*`:`🛵 *CORRIDA DO SETOR*`}\n🧭 *${nome}*\n${paradas}\n💰 *Taxa Total:* R$ ${rota.taxaTotal.toFixed(2).replace(".",",")}\n🗺️ *Rota Maps:* ${rota.mapsUrl}\n\n${chamada}`}
+    function aceitarRota(nome){const rota=state.rotas.find(r=>r.status==="aguardando_aceite");if(!rota)return null;rota.status="em_rota";rota.aceitaPor=nome;let moto=state.fila.find(m=>m.nome.toLowerCase()===nome.toLowerCase());if(!moto){moto={id:Date.now(),nome,veiculo:"Moto",status:"ocupado",entregas:0,saldo:0};state.fila.push(moto)}else moto.status="ocupado";rota.aceitaPorId=moto.id;moverFimFila(moto.id);salvar();render();return`✅ *ROTA TRAVADA COM ${nome.toUpperCase()}!*\n📦 ${rota.pedidos.map(p=>`${p.codigo} (${p.bairroNome})`).join(" ➔ ")}\n💰 R$ ${rota.taxaTotal.toFixed(2).replace(".",",")}\n🗺️ ${rota.mapsUrl}`}
+    function concluirRota(rotaId){const i=state.rotas.findIndex(r=>r.id===rotaId);if(i===-1)return;const[rota]=state.rotas.splice(i,1);const nome=rota.aceitaPor||rota.sugeridoNome;const moto=state.fila.find(m=>m.id===rota.aceitaPorId||m.nome.toLowerCase()===nome.toLowerCase());if(moto){moto.status="online";moto.entregas+=rota.pedidos.length;moto.saldo=+(moto.saldo+rota.taxaTotal).toFixed(2);moverFimFila(moto.id)}state.totalTaxas=+(state.totalTaxas+rota.taxaTotal).toFixed(2);state.historico.push({hora:new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}),motoboy:nome,qtd:rota.pedidos.length,valor:rota.taxaTotal});salvar();render();logMsg("out",`🏁 *${nome}* concluiu (+R$ ${rota.taxaTotal.toFixed(2).replace(".",",")}) e voltou para *ONLINE* no fim da fila.`)}
+    function fechamentoTexto(){const linhas=state.fila.map(m=>`• *${m.nome}* [${m.status.toUpperCase()}]: ${m.entregas} entrega(s) — R$ ${m.saldo.toFixed(2).replace(".",",")}`).join("\n");return`📊 *FECHAMENTO — PATOS-PB*\n${linhas}\n\n💰 *Total Taxas:* R$ ${state.totalTaxas.toFixed(2).replace(".",",")}`}
+    async function orquestrarAgentes(limpar=false){const el=document.getElementById("msgInput"),texto=el.value.trim();if(!texto||texto===ultimoTexto)return;ultimoTexto=texto;if(limpar)el.value="";const remetente=document.getElementById("remetenteInput").value.trim()||"Parceiro",agrupar=document.getElementById("agruparSetorCheck").checked,lower=texto.toLowerCase();logMsg("in",`[${grupoCfg.nome}] ${remetente}: ${texto}`);if(["eu","pego","aceito","ok","1"].includes(lower)){const r=aceitarRota(remetente);if(r){logMsg("out",r);ultimoTexto="";return}}if(lower.startsWith("/addmoto")){const p=texto.slice(7).split("|").map(s=>s.trim());logMsg("out",addMoto(p[0],p[1]||"Moto"));ultimoTexto="";return}if(lower.startsWith("/status")){const t=texto.slice(7).trim().split(/\s+/),st=(t.pop()||"").toLowerCase(),nome=t.join(" ").toLowerCase(),moto=state.fila.find(m=>m.nome.toLowerCase().includes(nome));logMsg("out",moto&&["online","offline","ocupado"].includes(st)?mudarStatus(moto.id,st):"⚠️ Use: /status [Nome] [online|offline|ocupado]");ultimoTexto="";return}if(lower==="/fila"){logMsg("out",`📋 *FILA DO GRUPO:*\n${state.fila.map((m,i)=>`${i+1}. *${m.nome}* (${m.status.toUpperCase()})`).join("\n")}`);ultimoTexto="";return}if(lower.startsWith("/concluir")){const alvo=texto.slice(9).trim().toLowerCase(),rota=state.rotas.find(r=>!alvo||(r.aceitaPor||r.sugeridoNome||"").toLowerCase().includes(alvo));if(!rota)logMsg("out","⚠️ Nenhuma rota ativa encontrada.");else concluirRota(rota.id);ultimoTexto="";return}if(lower==="/fechamento"){logMsg("out",fechamentoTexto());ultimoTexto="";return}const tri=await agenteLeituraTriagem(texto,remetente);state.contadorPedidos++;const pedido={id:Date.now(),codigo:`#${String(state.contadorPedidos).padStart(3,"0")}`,...tri};const dist=agenteDistribuicaoFila(pedido,agrupar);if(!dist.ok){logMsg("out",`⚠️ Pedido *${pedido.codigo}* (${pedido.bairroNome}) aguardando motoboy *ONLINE* na fila.`)}else{salvar();render();logMsg("out",agenteRespostaCard(dist.rota))}ultimoTexto=""}
+    function rodarImediato(){ultimoTexto="";orquestrarAgentes(true)}
+    const msgArea=document.getElementById("msgInput");msgArea.addEventListener("paste",()=>{if(!document.getElementById("autoExecCheck").checked)return;clearTimeout(debounceTimer);debounceTimer=setTimeout(()=>orquestrarAgentes(true),220)});msgArea.addEventListener("input",()=>{if(!document.getElementById("autoExecCheck").checked)return;clearTimeout(debounceTimer);debounceTimer=setTimeout(()=>{if(msgArea.value.trim().length>=2)orquestrarAgentes(true)},850)});
+    function abrirWhatsAppUltima(){if(!ultimaSaida)return alert("Nenhuma resposta gerada ainda.");window.open(`https://wa.me/?text=${encodeURIComponent(ultimaSaida)}`,"_blank")} function copiarUltima(){if(!ultimaSaida)return alert("Nenhuma resposta para copiar.");navigator.clipboard?.writeText(ultimaSaida)}
+    function zerarTurno(){if(!confirm("Zerar rotas e fechamento do turno?"))return;state.contadorPedidos=0;state.totalTaxas=0;state.rotas=[];state.historico=[];state.fila.forEach(m=>{m.entregas=0;m.saldo=0;if(m.status==="ocupado")m.status="online"});ultimoTexto="";salvar();render()}
+    function render(){const prox=primeiroOnline();document.getElementById("badgeFila").innerText=prox?`1º Fila: ${prox.nome}`:"1º Fila: Nenhum Online";document.getElementById("filaContainer").innerHTML=state.fila.length?state.fila.map((m,i)=>`<div class="moto-row ${prox&&prox.id===m.id?"first":""}"><div><strong>${i+1}. ${m.nome}</strong> <span style="color:var(--muted);font-size:.78rem">(${m.veiculo})</span><div style="margin-top:3px"><span class="pill ${m.status==="online"?"st-online":m.status==="ocupado"?"st-ocupado":"st-offline"}">${m.status}</span></div></div><div style="display:flex;gap:5px;align-items:center"><select onchange="logMsg('out',mudarStatus(${m.id},this.value))" style="margin:0;padding:4px 7px;font-size:.76rem;width:auto"><option value="online" ${m.status==="online"?"selected":""}>Online</option><option value="ocupado" ${m.status==="ocupado"?"selected":""}>Ocupado</option><option value="offline" ${m.status==="offline"?"selected":""}>Offline</option></select><button class="danger-btn sm" onclick="removerMoto(${m.id})">✕</button></div></div>`).join(""):"<div style='color:var(--muted);font-size:.84rem'>Nenhum motoboy na fila.</div>";
+      document.getElementById("rotasContainer").innerHTML=state.rotas.length?state.rotas.map(r=>`<div class="rota-box ${r.pedidos.length>1?"multi":""}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><strong>🏍️ ${r.aceitaPor?`Travada: ${r.aceitaPor}`:`Fila: ${r.sugeridoNome}`}</strong><strong style="color:var(--accent)">R$ ${r.taxaTotal.toFixed(2).replace(".",",")}</strong></div><div style="font-size:.76rem;color:var(--cyan);margin-top:2px">${SETORES_PATOS[r.setor]?.nome||r.setor}</div>${r.pedidos.map((p,i)=>`<div class="parada"><b>${i+1}ª Parada (${p.codigo}):</b> ${p.loja} ➔ <b>${p.bairroNome}</b> • ${p.valorCobrar} (${p.pagamento})</div>`).join("")}<div class="actions">${r.status==="aguardando_aceite"?`<button class="sm" onclick="logMsg('out',aceitarRota('${r.sugeridoNome.replace(/'/g,"\\'")}'))">✔ ${r.sugeridoNome} assumiu</button>`:""}<a href="${r.mapsUrl}" target="_blank" style="text-decoration:none"><button class="cyan-btn sm" type="button">🗺️ Rota Maps</button></a><button class="secondary sm" onclick="logMsg('out',agenteRespostaCard(state.rotas.find(x=>x.id===${r.id})))">📋 Card</button><button class="warn-btn sm" onclick="concluirRota(${r.id})">🏁 Concluir</button></div></div>`).join(""):"<div style='color:var(--muted);font-size:.84rem'>Nenhuma rota ativa por setor.</div>";
+      document.getElementById("resumoFinanceiro").innerHTML=state.fila.map(m=>`<div class="log-line"><span>🏍️ <b>${m.nome}</b> (${m.entregas} entrega${m.entregas===1?"":"s"})</span><strong style="color:var(--accent)">R$ ${m.saldo.toFixed(2).replace(".",",")}</strong></div>`).join("");document.getElementById("historicoFinanceiro").innerHTML=state.historico.map(h=>`<div class="log-line"><span>[${h.hora}] ${h.motoboy} (${h.qtd}x)</span><span>R$ ${h.valor.toFixed(2).replace(".",",")}</span></div>`).join("");document.getElementById("totalTaxas").innerText=`R$ ${state.totalTaxas.toFixed(2).replace(".",",")}`}
+    renderChat();render();
+  </script>
+</body>
+</html>
